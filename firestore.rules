@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // CHỈ các email trong danh sách dưới đây được xem và sửa dữ liệu.
+    // Thay bằng email thật của bạn và nhân viên (viết thường).
+    function duocPhep() {
+      return request.auth != null
+        && request.auth.token.email in ['email-cua-ban@gmail.com', 'nhanvien@gmail.com'];
+    }
+    match /{document=**} {
+      allow read, write: if duocPhep();
+    }
+  }
+}
