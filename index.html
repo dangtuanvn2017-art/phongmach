@@ -140,7 +140,7 @@ function xFields(root,pre,n){let out='',grp=[],head='',skip=false;const flush=()
 const blankTh=()=>({id:'',ten:'',hoatChat:'',donVi:'viên',giaBan:'',ton:'',nguong:'20'});
 const F={q:'',lyDo:'',nb:blankBn(),selBn:null,E:null,cur:null,dl:{ten:'',sl:'',cd:''},cl:{ten:''},tp:{ten:'',thuoc:'',sl:'1',yl:''},dv:blankDv(),bq:'',bnSel:null,bnEdit:null,th:blankTh(),kq:'',r:'today',r1:'',r2:'',cd:null,_d:{}};
 let DB=null,DL=null,route='tiep-don',pend=null;
-const ROUTES={'tiep-don':'Tiếp đón','kham':'Khám bệnh','benh-nhan':'Bệnh nhân','dieu-tri':'Điều trị','kho-thuoc':'Kho thuốc','bao-cao':'Báo cáo','cai-dat':'Cài đặt'};
+const ROUTES={'tiep-don':'Đăng ký','kham':'Khám bệnh','benh-nhan':'Bệnh nhân','dieu-tri':'Điều trị ngoại trú','kho-thuoc':'Kho thuốc','bao-cao':'Báo cáo','cai-dat':'Cài đặt'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Math.round(+n||0).toLocaleString('vi-VN');
@@ -252,13 +252,15 @@ function pill(v){return v.trangThai==='cho'?'<span class="pill w">Đang chờ</s
 function qRow(v){const b=bnOf(v.bnId);return`<li><div class="no">${v.stt}</div><div><div class="nm">${esc(v.bnTen)}</div><div class="mu">${b?esc(ageOf(b)+' · '+b.gioiTinh):''}${v.lyDo?' · '+esc(v.lyDo):''}</div>${pill(v)}${v.dotId&&!v.goiThu?` <span class="pill x">Buổi ${v.buoi}/${(S.dotdieutri[v.dotId]||{}).soBuoi||'?'}</span>`:''}${v.trangThai==='dangkham'&&+v.tongTien?` <span class="mu">tạm tính ${money(v.tongTien)}</span>`:''}</div><div class="row act">${v.trangThai==='xong'?`<button class="sm" data-a="pt" data-id="${v.id}">Phiếu thu</button><button class="sm" data-a="rx" data-id="${v.id}">Đơn thuốc</button>`:`<button class="sm p" data-a="call" data-id="${v.id}">${v.trangThai==='cho'?'Gọi khám':'Tiếp tục'}</button>`}${v.trangThai==='cho'?`<button class="sm d" data-a="unq" data-id="${v.id}">Hủy</button>`:''}<button class="sm" data-a="editBn" data-id="${v.bnId}">Hồ sơ BN</button></div></li>`}
 /* Tiếp đón */
 V['tiep-don']=()=>{const q=todayQ(),c=k=>q.filter(v=>v.trangThai===k).length,thu=q.filter(v=>v.daThu).reduce((s,v)=>s+(+v.tongTien||0),0);
-return`<h1>Tiếp đón · ${vnDate(today())}</h1>
+return`<h1>Đăng ký · ${vnDate(today())}</h1>
 <div class="stats">${stat(c('cho'),'Đang chờ')}${stat(c('dangkham'),'Đang khám')}${stat(c('xong'),'Đã khám xong')}${stat(money(thu),'Đã thu hôm nay')}</div>
 <div class="cols"><div class="card"><h2>Tiếp nhận bệnh nhân</h2>
+<p class="note" style="margin:-6px 0 8px">Loại đăng ký:</p>
+<div class="chips"><button class="sm${(F.loaiDK||'kham')==='kham'?' on':''}" data-a="loaiDK" data-id="kham">Khám bệnh</button><button class="sm${F.loaiDK==='dieu-tri'?' on':''}" data-a="loaiDK" data-id="dieu-tri">Điều trị ngoại trú YHCT – PHCN</button></div>
 <label>Tìm bệnh nhân cũ (tên, SĐT hoặc mã BN)<input id="td-q" data-b="q" data-r="tdq" value="${esc(F.q)}" placeholder="Tên, SĐT, mã BN, CCCD hoặc số BHYT" autocomplete="off"></label>
 <div id="rg-tdq">${R.tdq()}</div>${R.tdsel()}
-<label>Lý do khám<input id="td-ly" data-b="lyDo" value="${esc(F.lyDo)}" placeholder="VD: Sốt, ho 2 ngày"></label>
-<button class="p full" data-a="enqueue">Thêm vào hàng chờ</button></div>
+${(F.loaiDK||'kham')==='kham'?`<label>Lý do khám<input id="td-ly" data-b="lyDo" value="${esc(F.lyDo)}" placeholder="VD: Sốt, ho 2 ngày"></label>`:'<p class="note">Bước sau sẽ chọn dịch vụ YHCT – PHCN và ghi y lệnh.</p>'}
+<button class="p full" data-a="enqueue">${(F.loaiDK||'kham')==='kham'?'Thêm vào hàng chờ khám':'Vào điều trị ngoại trú →'}</button></div>
 <div class="card"><div class="row"><h2 class="sp">Hàng chờ hôm nay</h2><span class="mu">${q.length} lượt</span></div>
 <ul class="q">${q.length?q.map(qRow).join(''):'<li style="display:block"><p class="empty">Chưa có bệnh nhân nào hôm nay.</p></li>'}</ul></div></div>
 ${pendTT()}<div class="card mt"><h2>Hẹn tái khám 7 ngày tới</h2>${hen()}</div>`};
@@ -372,7 +374,7 @@ return`<div class="card"><div class="row"><div class="sp"><b style="font-size:17
 <div class="prog"><i style="width:${Math.min(100,n/(+d.soBuoi||1)*100)}%"></i></div><div class="mu">Đã ${n}/${d.soBuoi} buổi${last?' · gần nhất '+vnDate(last.ngay):''}${d.thanhToan==='goi'?(dotPaid(d.id)?' · gói đã thu':' · <span class="low">gói chưa thu</span>'):''}</div>
 <div class="row mt">${d.trangThai==='dang'?`<button class="p sm" data-a="dotBuoi" data-id="${d.id}">Buổi hôm nay</button><button class="sm" data-a="qyOpen" data-id="${d.bnId}">Chỉ định khác</button>`:''}<button class="sm" data-a="dotOpen" data-id="${d.id}">Mở hồ sơ</button></div></div>`}
 V['dieu-tri']=()=>{const d=F.dotSel&&S.dotdieutri[F.dotSel];if(d)return dotDetail(d);const all=arr('dotdieutri'),f=F.dotF||'dang',L=all.filter(x=>f==='dang'?x.trangThai==='dang':x.trangThai!=='dang').sort((a,b)=>b.ngayBatDau.localeCompare(a.ngayBatDau));
-return`<h1>Điều trị YHCT – PHCN</h1><div class="chips"><button class="sm${f==='dang'?' on':''}" data-a="dotF" data-id="dang">Đang điều trị (${all.filter(x=>x.trangThai==='dang').length})</button><button class="sm${f!=='dang'?' on':''}" data-a="dotF" data-id="xong">Đã kết thúc (${all.filter(x=>x.trangThai!=='dang').length})</button></div>
+return`<h1>Điều trị ngoại trú YHCT – PHCN</h1><div class="chips"><button class="sm${f==='dang'?' on':''}" data-a="dotF" data-id="dang">Đang điều trị (${all.filter(x=>x.trangThai==='dang').length})</button><button class="sm${f!=='dang'?' on':''}" data-a="dotF" data-id="xong">Đã kết thúc (${all.filter(x=>x.trangThai!=='dang').length})</button></div>
 ${L.length?`<div class="dl">${L.map(dotCard).join('')}</div>`:`<div class="card"><p class="empty">${f==='dang'?'Chưa có bệnh nhân nào đang điều trị.':'Chưa có đợt nào kết thúc.'}</p></div>`}
 <p class="note mt">Lập đợt mới: ở màn hình <b>Khám bệnh</b> bấm "Lập đợt điều trị YHCT – PHCN", hoặc từ hồ sơ <b>Bệnh nhân</b>.</p>`};
 function dotDetail(d){ensureBn(d.bnId);if(!F._d.D||!F.D||F.D.id!==d.id){F.D=JSON.parse(JSON.stringify(d));F.D.phacDo=F.D.phacDo||[];F._d.D=false}const D=F.D,b=bnOf(d.bnId)||{},sv=dotVisits(d.id),lock=d.trangThai!=='dang',gb=dotGiaBuoi(D),pv=dotPayV(d.id);
@@ -539,11 +541,13 @@ async function save(filename,data){if(!DL)return toast('Thiết bị này chưa 
 /* ---------- actions ---------- */
 async function doSave(silent){const E=mergeTT(F.E),{tt,tc,tth,tong}=totals(E);await put('luotkham',E.id,{...E,tienThuoc:tt,tienCLS:tc,tienTT:tth,tongTien:tong});if(F.E&&F.E.id===E.id&&!silent)F._d.E=false;if(!silent)toast('Đã lưu phiếu khám')}
 const A={
-pick:id=>{F.selBn=id;F.q='';render()},unpick:()=>{F.selBn=null;render()},
+pick:id=>{F.selBn=id;F.q='';render()},
+loaiDK:k=>{F.loaiDK=k;render()},unpick:()=>{F.selBn=null;render()},
 async enqueue(){let id=F.selBn;
  if(!id){const n=F.nb;if(!n.hoTen.trim())return toast('Nhập họ tên bệnh nhân');if(!n.namSinh&&n.ngaySinh)n.namSinh=n.ngaySinh.slice(0,4);if(!/^\d{4}$/.test(n.namSinh))return toast('Nhập năm sinh 4 chữ số');
   id=uid();await put('benhnhan',id,{...n,hoTen:n.hoTen.trim().replace(/\s+/g,' '),ma:nextMa(),taoLuc:today()})}
- else if(todayQ().some(v=>v.bnId===id&&v.trangThai!=='xong'))return toast('Bệnh nhân này đang có trong hàng chờ');
+ if((F.loaiDK||'kham')==='dieu-tri'){F.nb=blankBn();F.selBn=null;F.q='';F.lyDo='';A.qyOpen(id);return}
+ if(todayQ().some(v=>v.bnId===id&&v.trangThai!=='xong'))return toast('Bệnh nhân này đang có trong hàng chờ');
  const b=bnOf(id),stt=todayQ().reduce((m,v)=>Math.max(m,v.stt||0),0)+1;
  await put('luotkham',uid(),{bnId:id,bnTen:b.hoTen,ngay:today(),stt,trangThai:'cho',lyDo:F.lyDo.trim(),sh:{},don:[],phiKham:cfg().phiKham,taoLuc:Date.now()});
  F.nb=blankBn();F.selBn=null;F.q='';F.lyDo='';render();toast(`Đã thêm ${b.hoTen} – số thứ tự ${stt}`)},

@@ -1,5 +1,5 @@
 // Phòng mạch KCB – bộ nhớ đệm để mở app khi mất mạng. Đổi số phiên bản khi cập nhật app.
-const C = 'pmkcb-v2';
+const C = 'pmkcb-v4';
 const SHELL = ['./', './index.html', './icd10.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
